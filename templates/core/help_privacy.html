@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Privacy Information{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <h1 class="h2 fw-bold mb-2">Help Center, Privacy Template &amp; Terms</h1>
+    <p class="text-muted mb-4">
+      Plain-language guidance for using BrightPath honestly and responsibly.
+    </p>
+
+    <div class="card p-4 mb-4">
+      <h2 class="h4 fw-bold mb-3">1. Platform Walkthrough</h2>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h3 class="h6 fw-bold">Workspace &amp; Catalog Setup</h3>
+          <p class="small text-muted mb-0">
+            Configure your business profile, currency, and timezone in <strong>Business Settings</strong>.
+            Add your products or services in the catalog with non-negative pricing and optional verified images.
+          </p>
+        </div>
+        <div class="col-md-6">
+          <h3 class="h6 fw-bold">Campaign Organization</h3>
+          <p class="small text-muted mb-0">
+            Campaigns help you plan dates, channels, goals, budgets, and landing links.
+            BrightPath does <strong>not</strong> auto-publish ads or posts to external networks — you remain in control.
+          </p>
+        </div>
+        <div class="col-md-6">
+          <h3 class="h6 fw-bold">Content Studio Drafts</h3>
+          <p class="small text-muted mb-0">
+            Built-in writing templates work without any paid AI API key and are clearly labelled as templates.
+            Always verify claims, pricing, availability, and legal statements before sharing externally.
+          </p>
+        </div>
+        <div class="col-md-6">
+          <h3 class="h6 fw-bold">Contacts, Consent &amp; Suppression</h3>
+          <p class="small text-muted mb-0">
+            Only record contacts you are authorized to collect. Avoid sensitive personal traits.
+            Marketing CSV exports include <strong>Subscribed</strong> real contacts only and automatically exclude
+            unsubscribed, suppressed, and sample demo records.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-4">
+      <h2 class="h4 fw-bold mb-3">2. Honest Analytics &amp; Metric Definitions</h2>
+      <p class="small text-muted">
+        BrightPath never invents traffic or attribution. Demo records are stored separately from real workspace metrics.
+      </p>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-3">Recorded Spend</dt>
+        <dd class="col-sm-9">Money you logged manually or imported via CSV for a campaign.</dd>
+        <dt class="col-sm-3">Clicks &amp; Visits</dt>
+        <dd class="col-sm-9">Link clicks and landing-page visits recorded from your own channel reports.</dd>
+        <dt class="col-sm-3">Leads &amp; Conversions</dt>
+        <dd class="col-sm-9">Customer inquiries (leads) and completed sales or bookings (conversions).</dd>
+        <dt class="col-sm-3">Conversion Rate</dt>
+        <dd class="col-sm-9">Conversions divided by visits (or clicks if visits are zero). Displays "No data yet" when denominator is zero.</dd>
+      </dl>
+    </div>
+
+    <div class="card p-4 mb-4 border-warning">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h4 fw-bold mb-0">3. Privacy Notice Template (For Business Owner Review)</h2>
+        <span class="status-badge status-demo">Draft Template — Not Legal Advice</span>
+      </div>
+      <p class="small text-muted">
+        Review and customize this placeholder with a qualified legal professional for your jurisdiction before publishing on your website or customer forms.
+      </p>
+      <div class="bg-light border rounded p-3 small">
+        <p class="mb-2"><strong>[Business Name] Customer Privacy Notice (Draft Template)</strong></p>
+        <p class="mb-2">
+          We collect only the contact details you voluntarily provide (such as your name, email address, or phone number)
+          to respond to your inquiries or send updates you have opted into. We do not sell your personal information.
+        </p>
+        <p class="mb-0">
+          You may unsubscribe or request deletion of your contact details at any time by replying to our message or
+          contacting <em>[your-business-email@example.com]</em>.
+        </p>
+      </div>
+    </div>
+
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h4 fw-bold mb-0">4. Terms Placeholder (For Business Owner Review)</h2>
+        <span class="status-badge status-demo">Placeholder — Not Legal Advice</span>
+      </div>
+      <p class="small text-muted mb-2">
+        Replace this placeholder with your own customer terms of service, refund policy, and promotional conditions.
+      </p>
+      <div class="bg-light border rounded p-3 small">
+        <p class="mb-0">
+          <strong>[Business Name] Terms Placeholder:</strong> Prices, promotional dates, and product availability are
+          subject to change and should be confirmed at checkout or booking. This template does not constitute legal compliance certification.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

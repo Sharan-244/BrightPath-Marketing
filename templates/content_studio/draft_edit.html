@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ draft.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="h2 fw-bold mb-0">{{ draft.title }}</h1>
+      <span class="status-badge status-manual">{{ draft.get_generation_source_display }}</span>
+      {% if draft.is_demo %}
+        <span class="status-badge status-demo">Sample / Demo</span>
+      {% endif %}
+    </div>
+    <p class="text-muted mb-0">Last updated {{ draft.updated_at|date:"M j, Y H:i" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'content_studio:draft_export' draft.pk %}" class="btn btn-outline-primary">Export Plain Text (.txt)</a>
+    <a href="{% url 'content_studio:draft_list' %}" class="btn btn-outline-secondary">All Drafts</a>
+    <a href="{% url 'content_studio:draft_delete' draft.pk %}" class="btn btn-outline-danger">Delete</a>
+  </div>
+</div>
+
+<div class="alert alert-warning small mb-4" role="note">
+  <strong>Review before publishing:</strong> Verify all product claims, prices, availability, and legal notices before sharing externally.
+</div>
+
+<div class="card p-4">
+  {% include "partials/_form_errors.html" %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.title %}</div>
+      <div class="col-md-3">{% include "partials/_form_field.html" with field=form.content_type %}</div>
+      <div class="col-md-3">{% include "partials/_form_field.html" with field=form.tone %}</div>
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.campaign %}</div>
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.product %}</div>
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.topic %}</div>
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.audience %}</div>
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.key_benefit %}</div>
+      <div class="col-md-6">{% include "partials/_form_field.html" with field=form.call_to_action %}</div>
+      <div class="col-12">{% include "partials/_form_field.html" with field=form.keywords %}</div>
+      <div class="col-12">
+        {% include "partials/_form_field.html" with field=form.subject_line %}
+        <div id="subject-char-count" class="small text-muted mb-3" aria-live="polite"></div>
+      </div>
+      <div class="col-12">
+        {% include "partials/_form_field.html" with field=form.body %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div id="body-char-count" class="small text-muted" aria-live="polite"></div>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-copy-target="#id_body"
+            data-copy-status="edit-copy-status"
+          >
+            Copy Draft Text
+          </button>
+        </div>
+        <div id="edit-copy-status" class="small text-success mb-3" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save changes</button>
+  </form>
+</div>
+{% endblock %}

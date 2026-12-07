@@ -1,0 +1,17 @@
+{% if form.errors %}
+  <div class="alert alert-danger" role="alert" aria-labelledby="form-error-summary">
+    <h2 id="form-error-summary" class="h6 fw-bold mb-1">Please review and fix the errors below:</h2>
+    <ul class="mb-0 ps-3">
+      {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+      {% for field in form %}
+        {% for error in field.errors %}
+          <li>
+            <a href="#{{ field.id_for_label }}" class="alert-link">{{ field.label }}</a>: {{ error }}
+          </li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Content Studio{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Marketing Content Studio</h1>
+    <p class="text-muted mb-0">
+      Create honest social posts, emails, product descriptions, and announcements using free built-in writing templates.
+    </p>
+  </div>
+  <a href="{% url 'content_studio:draft_list' %}" class="btn btn-outline-primary">View Saved Drafts</a>
+</div>
+
+<div class="alert alert-warning small mb-4" role="note">
+  <strong>Review before publishing:</strong> BrightPath does <strong>not</strong> auto-publish content.
+  Always verify claims, prices, availability, and legal statements before copying or exporting your message.
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Draft Builder</h2>
+        {% if generated_meta %}
+          <span class="status-badge status-manual">{{ generated_meta.provider_label }}</span>
+        {% else %}
+          <span class="status-badge status-manual">Built-in Writing Templates Active (No AI Key Needed)</span>
+        {% endif %}
+      </div>
+
+      {% include "partials/_form_errors.html" %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="generation_source_value" value="{% if generated_meta %}{{ generated_meta.generation_source }}{% else %}template{% endif %}">
+
+        <div class="row g-3">
+          <div class="col-md-6">{% include "partials/_form_field.html" with field=form.content_type %}</div>
+          <div class="col-md-6">{% include "partials/_form_field.html" with field=form.tone %}</div>
+          <div class="col-md-6">{% include "partials/_form_field.html" with field=form.campaign %}</div>
+          <div class="col-md-6">{% include "partials/_form_field.html" with field=form.product %}</div>
+          <div class="col-12">{% include "partials/_form_field.html" with field=form.topic %}</div>
+          <div class="col-md-6">{% include "partials/_form_field.html" with field=form.audience %}</div>
+          <div class="col-md-6">{% include "partials/_form_field.html" with field=form.call_to_action %}</div>
+          <div class="col-12">{% include "partials/_form_field.html" with field=form.key_benefit %}</div>
+          <div class="col-12">{% include "partials/_form_field.html" with field=form.keywords %}</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4 pt-2 border-top">
+          <button type="submit" name="studio_action" value="generate_template" class="btn btn-outline-primary">
+            Generate Template Draft
+          </button>
+          {% if ai_configured %}
+            <button type="submit" name="studio_action" value="generate_ai" class="btn btn-outline-secondary">
+              Generate with Configured AI
+            </button>
+          {% endif %}
+        </div>
+
+        <hr>
+        {% include "partials/_form_field.html" with field=form.title %}
+        {% include "partials/_form_field.html" with field=form.subject_line %}
+        <div id="subject-char-count" class="small text-muted mb-3" aria-live="polite"></div>
+
+        {% include "partials/_form_field.html" with field=form.body %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div id="body-char-count" class="small text-muted" aria-live="polite"></div>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            data-copy-target="#id_body"
+            data-copy-status="studio-copy-status"
+          >
+            Copy Draft Text
+          </button>
+        </div>
+        <div id="studio-copy-status" class="small text-success mb-3" role="status" aria-live="polite"></div>
+
+        <button type="submit" name="studio_action" value="save" class="btn btn-primary">
+          Save Draft
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4 d-flex flex-column gap-4">
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-2">How Templates Work</h2>
+      <p class="small text-muted mb-2">
+        Fill in your topic, audience, key benefit, and call to action, then click
+        <strong>Generate Template Draft</strong>. BrightPath combines your details into a clear starting draft locally.
+      </p>
+      <p class="small text-muted mb-0">
+        {% if ai_configured %}
+          An optional external AI provider is configured via server environment variables. API keys are never sent to the browser.
+        {% else %}
+          No external AI API key is configured. Everything runs locally using deterministic writing templates.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Saved Drafts</h2>
+        <a href="{% url 'content_studio:draft_list' %}" class="small text-decoration-none">All drafts</a>
+      </div>
+      {% if recent_drafts %}
+        <div class="list-group list-group-flush">
+          {% for d in recent_drafts %}
+            <a href="{% url 'content_studio:draft_edit' d.pk %}" class="list-group-item list-group-item-action px-0">
+              <div class="fw-semibold">{{ d.title }}</div>
+              <div class="small text-muted">{{ d.get_content_type_display }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No saved drafts yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

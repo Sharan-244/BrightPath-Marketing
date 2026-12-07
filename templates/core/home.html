@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<div class="row align-items-center g-4 py-3 py-lg-5">
+  <div class="col-lg-7">
+    <span class="status-badge status-manual mb-3">Built for small business owners</span>
+    <h1 class="display-5 fw-bold mb-3">
+      Organize your marketing without guesswork or expensive subscriptions.
+    </h1>
+    <p class="lead text-muted mb-4">
+      BrightPath helps you list products and services, plan campaigns, draft honest copy
+      with free writing templates, respect customer consent, and understand real results.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-lg">Create your workspace</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg">Sign in</a>
+      <a href="{% url 'core:help' %}" class="btn btn-outline-secondary btn-lg">How it works</a>
+    </div>
+    <p class="small text-muted mb-0">
+      No paid AI key required. Sample demo mode is built in and kept clearly separate from real metrics.
+    </p>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-3">What you can do inside BrightPath</h2>
+      <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+        <li>
+          <strong>1. Organize offers &amp; campaigns</strong>
+          <div class="small text-muted">Keep products, services, dates, budgets, and goals in one place.</div>
+        </li>
+        <li>
+          <strong>2. Draft copy with built-in templates</strong>
+          <div class="small text-muted">Create social posts, emails, and announcements locally with a verification reminder.</div>
+        </li>
+        <li>
+          <strong>3. Manage contacts with clear consent</strong>
+          <div class="small text-muted">Track subscribed vs opted-out contacts and never export suppressed contacts by mistake.</div>
+        </li>
+        <li>
+          <strong>4. Measure honest performance</strong>
+          <div class="small text-muted">Record or import metrics, view plain-English definitions, and see data-backed tips.</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

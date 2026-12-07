@@ -1,0 +1,136 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | BrightPath Marketing</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  {% if user.is_authenticated and current_workspace and current_workspace.onboarding_completed %}
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="app-sidebar d-none d-lg-flex flex-column p-3" aria-label="Workspace sidebar">
+      {% include "partials/_sidebar_nav.html" with nav_id="desktopNav" %}
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+      <div class="offcanvas-header border-bottom">
+        <h2 class="offcanvas-title h5 mb-0" id="mobileSidebarLabel">BrightPath Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column p-3">
+        {% include "partials/_sidebar_nav.html" with nav_id="mobileNav" %}
+      </div>
+    </div>
+
+    <div class="app-main-wrap">
+      <header class="app-topbar px-3 px-md-4 py-2 d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <button
+            class="btn btn-outline-secondary d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#mobileSidebar"
+            aria-controls="mobileSidebar"
+            aria-label="Open navigation menu"
+          >
+            Menu
+          </button>
+          <span class="fw-semibold text-truncate">{{ current_workspace.name }}</span>
+          {% if current_workspace.location %}
+            <span class="text-muted small d-none d-sm-inline">· {{ current_workspace.location }}</span>
+          {% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          {% if has_demo_data %}
+            <span class="status-badge status-demo" title="Sample demo records are available and isolated from real metrics.">
+              Demo Mode Available
+            </span>
+          {% endif %}
+          <a href="{% url 'core:help' %}" class="btn btn-sm btn-outline-secondary">Help</a>
+        </div>
+      </header>
+  {% else %}
+  <div class="d-flex flex-column min-vh-100">
+    <header class="navbar navbar-expand-md bg-white border-bottom">
+      <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{% url 'core:home' %}">
+          BrightPath Marketing
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#publicNav"
+          aria-controls="publicNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="publicNav">
+          <nav class="ms-auto d-flex flex-wrap align-items-center gap-2 pt-2 pt-md-0" aria-label="Primary navigation">
+            <a class="btn btn-sm btn-link text-decoration-none text-dark" href="{% url 'core:help' %}">Help &amp; Privacy</a>
+            {% if user.is_authenticated %}
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'workspace:onboarding' %}">Complete Setup</a>
+              <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Sign out</button>
+              </form>
+            {% else %}
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:login' %}">Sign in</a>
+              <a class="btn btn-sm btn-primary" href="{% url 'accounts:signup' %}">Create free account</a>
+            {% endif %}
+          </nav>
+        </div>
+      </div>
+    </header>
+  {% endif %}
+
+      <main id="main-content" tabindex="-1" class="flex-grow-1 {% if user.is_authenticated and current_workspace and current_workspace.onboarding_completed %}p-3 p-md-4{% else %}py-4{% endif %}">
+        <div class="{% if user.is_authenticated and current_workspace and current_workspace.onboarding_completed %}container-fluid px-0{% else %}container{% endif %}">
+          {% if messages %}
+            <div class="mb-3" aria-live="polite">
+              {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss notification"></button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+
+  {% if user.is_authenticated and current_workspace and current_workspace.onboarding_completed %}
+      <footer class="border-top bg-white px-3 px-md-4 py-3 text-muted small d-flex flex-wrap justify-content-between gap-2">
+        <span>BrightPath Marketing — Honest, approachable marketing tools for small businesses.</span>
+        <span>
+          <a href="{% url 'core:help' %}" class="text-decoration-none">Help &amp; Privacy Notice</a>
+          · <a href="{% url 'workspace:settings' %}" class="text-decoration-none">Workspace Settings</a>
+        </span>
+      </footer>
+    </div>
+  </div>
+  {% else %}
+    <footer class="border-top bg-white py-3 text-muted small">
+      <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <span>BrightPath Marketing — Built for small business owners.</span>
+        <a href="{% url 'core:help' %}" class="text-decoration-none">Help, Privacy Template &amp; Terms</a>
+      </div>
+    </footer>
+  </div>
+  {% endif %}
+
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

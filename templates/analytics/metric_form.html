@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Record Metrics{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h2 fw-bold mb-0">Record Campaign Metrics</h1>
+      <a href="{% url 'analytics:report' %}" class="btn btn-outline-secondary btn-sm">Back to Analytics</a>
+    </div>
+
+    {% if not real_campaigns_exist %}
+      <div class="alert alert-warning" role="alert">
+        You need at least one non-demo campaign before recording real metrics.
+        <a href="{% url 'campaigns:create' %}" class="alert-link">Create a campaign first</a>.
+      </div>
+    {% endif %}
+
+    <div class="card p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary" {% if not real_campaigns_exist %}disabled{% endif %}>Save Metric Entry</button>
+          <a href="{% url 'analytics:report' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

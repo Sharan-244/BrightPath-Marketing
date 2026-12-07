@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Business Settings{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold mb-1">Business Settings</h1>
+<p class="text-muted mb-4">Manage your business profile, currency, timezone, demo data, and account exports.</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-3">Business Profile &amp; Preferences</h2>
+      {% include "partials/_form_errors.html" %}
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5 d-flex flex-column gap-4">
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-2">Sample Demo Data Mode</h2>
+      <p class="small text-muted mb-3">
+        Sample records let you explore the platform immediately. They are always labelled
+        <strong>[Sample]</strong> and never mixed into real analytics.
+      </p>
+      {% if demo_total > 0 %}
+        <p class="small mb-3">
+          Currently loaded: {{ demo_counts.products }} product(s), {{ demo_counts.campaigns }} campaign(s),
+          {{ demo_counts.drafts }} draft(s), {{ demo_counts.contacts }} contact(s), {{ demo_counts.metrics }} metric row(s).
+        </p>
+        <form method="post" action="{% url 'workspace:demo_clear' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger">Remove All Sample Demo Data</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'workspace:demo_load' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-primary">Load Sample Demo Data</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-2">Export Workspace Data</h2>
+      <p class="small text-muted mb-3">
+        Download a complete JSON backup of your business profile, products, campaigns, content drafts, contacts, and metrics.
+      </p>
+      <a href="{% url 'workspace:export_json' %}" class="btn btn-outline-secondary">Download JSON Backup</a>
+    </div>
+
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-2">Recent Activity Log</h2>
+      {% if recent_audit_logs %}
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+          {% for log in recent_audit_logs %}
+            <li class="border-bottom pb-2">
+              <div class="fw-semibold">{{ log.summary }}</div>
+              <div class="text-muted">{{ log.created_at|date:"M j, Y H:i" }} · {{ log.action }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small text-muted mb-0">No recent workspace activity logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

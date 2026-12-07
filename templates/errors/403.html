@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-lg-6">
+    <div class="card p-4 text-center">
+      <h1 class="h3 mb-3">403 — Access Denied</h1>
+      <p class="text-muted mb-4">
+        You do not have permission to view or modify that resource. Every business
+        workspace is strictly isolated to its owner.
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{% url 'core:home' %}" class="btn btn-primary">Return Home</a>
+        <a href="{% url 'core:help' %}" class="btn btn-outline-secondary">Help &amp; Privacy</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

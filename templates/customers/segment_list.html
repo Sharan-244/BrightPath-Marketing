@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Audience Segments{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Audience Segments</h1>
+    <p class="text-muted mb-0">
+      Group contacts using transparent rules (consent, source, tags, and activity) — never inferred sensitive traits.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'customers:contact_list' %}" class="btn btn-outline-secondary">View Contacts</a>
+    <a href="{% url 'customers:segment_create' %}" class="btn btn-primary">+ New Segment</a>
+  </div>
+</div>
+
+{% if segment_cards %}
+  <div class="row g-3">
+    {% for card in segment_cards %}
+      <div class="col-md-6">
+        <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h2 class="h5 fw-bold mb-0">
+                <a href="{% url 'customers:segment_detail' card.segment.pk %}" class="text-decoration-none">{{ card.segment.name }}</a>
+              </h2>
+              {% if card.segment.is_demo %}<span class="status-badge status-demo">Sample / Demo</span>{% endif %}
+            </div>
+            {% if card.segment.description %}
+              <p class="small text-muted mb-2">{{ card.segment.description }}</p>
+            {% endif %}
+            <ul class="small text-muted ps-3 mb-3">
+              {% for rule in card.rules %}
+                <li>{{ rule }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <strong>{{ card.match_count }} matching contact(s)</strong>
+            <div class="d-flex gap-2">
+              <a href="{% url 'customers:segment_detail' card.segment.pk %}" class="btn btn-sm btn-outline-secondary">Open</a>
+              <a href="{% url 'customers:segment_edit' card.segment.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <h2 class="h5 fw-bold mb-2">No audience segments yet</h2>
+    <p class="text-muted mb-3">Create simple rule-based segments such as 'Subscribed Newsletter Readers' or 'Recent Inquiries'.</p>
+    <a href="{% url 'customers:segment_create' %}" class="btn btn-primary">Create Segment</a>
+  </div>
+{% endif %}
+{% endblock %}

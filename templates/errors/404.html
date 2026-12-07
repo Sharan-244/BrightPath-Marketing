@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-lg-6">
+    <div class="card p-4 text-center">
+      <h1 class="h3 mb-3">404 — Page Not Found</h1>
+      <p class="text-muted mb-4">
+        We could not find that page or record. If you opened a direct link, it may belong to
+        another workspace or may have been deleted.
+      </p>
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{% url 'core:home' %}" class="btn btn-primary">Go to Home</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'core:dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

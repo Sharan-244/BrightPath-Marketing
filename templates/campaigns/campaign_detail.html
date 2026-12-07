@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ campaign.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="h2 fw-bold mb-0">{{ campaign.name }}</h1>
+      <span class="status-badge status-{{ campaign.status }}">{{ campaign.get_status_display }}</span>
+      {% if campaign.is_demo %}
+        <span class="status-badge status-demo">Sample / Demo</span>
+      {% endif %}
+    </div>
+    <p class="text-muted mb-0">
+      {{ campaign.get_channel_display }} · {{ campaign.get_objective_display }}
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'content_studio:studio' %}?campaign={{ campaign.pk }}" class="btn btn-primary">Draft Content</a>
+    {% if not campaign.is_demo %}
+      <a href="{% url 'analytics:metric_create' %}?campaign={{ campaign.pk }}" class="btn btn-outline-primary">Record Metric</a>
+    {% endif %}
+    <a href="{% url 'campaigns:edit' campaign.pk %}" class="btn btn-outline-primary">Edit</a>
+    <form method="post" action="{% url 'campaigns:duplicate' campaign.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary">Duplicate</button>
+    </form>
+    <form method="post" action="{% url 'campaigns:archive_toggle' campaign.pk %}" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary">
+        {% if campaign.status == 'archived' %}Restore{% else %}Archive{% endif %}
+      </button>
+    </form>
+    <a href="{% url 'campaigns:delete' campaign.pk %}" class="btn btn-outline-danger">Delete</a>
+  </div>
+</div>
+
+<div class="alert alert-info small mb-4" role="note">
+  <strong>Planning &amp; Tracking Record:</strong> BrightPath organizes your campaign plans and recorded results locally.
+  It does <strong>not</strong> publish automatically to external social, search, or email platforms.
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card p-4 mb-4">
+      <h2 class="h5 fw-bold mb-3">Campaign Plan</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-4">Schedule</dt>
+        <dd class="col-sm-8">{{ campaign.start_date }}{% if campaign.end_date %} to {{ campaign.end_date }}{% else %} (no end date){% endif %}</dd>
+        <dt class="col-sm-4">Planned budget</dt>
+        <dd class="col-sm-8">{{ campaign.formatted_budget }}</dd>
+        <dt class="col-sm-4">Target audience</dt>
+        <dd class="col-sm-8">{{ campaign.target_audience|default:"—" }}</dd>
+        <dt class="col-sm-4">Call to action</dt>
+        <dd class="col-sm-8">{{ campaign.call_to_action|default:"—" }}</dd>
+        <dt class="col-sm-4">Landing page</dt>
+        <dd class="col-sm-8">
+          {% if campaign.landing_page_url %}
+            <a href="{{ campaign.landing_page_url }}" target="_blank" rel="noopener noreferrer">{{ campaign.landing_page_url }}</a>
+          {% else %}—{% endif %}
+        </dd>
+        <dt class="col-sm-4">Notes</dt>
+        <dd class="col-sm-8">{{ campaign.notes|default:"—"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Related Content Drafts</h2>
+        <a href="{% url 'content_studio:studio' %}?campaign={{ campaign.pk }}" class="btn btn-sm btn-outline-primary">+ New Draft</a>
+      </div>
+      {% if related_drafts %}
+        <div class="list-group list-group-flush">
+          {% for draft in related_drafts %}
+            <a href="{% url 'content_studio:draft_edit' draft.pk %}" class="list-group-item list-group-item-action px-0">
+              <div class="fw-semibold">{{ draft.title }}</div>
+              <div class="small text-muted">{{ draft.get_content_type_display }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No content drafts linked to this campaign yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recorded Campaign Performance</h2>
+        {% if not campaign.is_demo %}
+          <a href="{% url 'analytics:metric_create' %}?campaign={{ campaign.pk }}" class="btn btn-sm btn-outline-primary">+ Log Metric</a>
+        {% endif %}
+      </div>
+
+      {% if metric_summary.has_metrics %}
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4 col-md-2"><div class="border rounded p-2"><div class="small text-muted">Spend</div><strong>{{ metric_summary.total_spend }}</strong></div></div>
+          <div class="col-4 col-md-2"><div class="border rounded p-2"><div class="small text-muted">Impr.</div><strong>{{ metric_summary.total_impressions }}</strong></div></div>
+          <div class="col-4 col-md-2"><div class="border rounded p-2"><div class="small text-muted">Clicks</div><strong>{{ metric_summary.total_clicks }}</strong></div></div>
+          <div class="col-4 col-md-2"><div class="border rounded p-2"><div class="small text-muted">Visits</div><strong>{{ metric_summary.total_visits }}</strong></div></div>
+          <div class="col-4 col-md-2"><div class="border rounded p-2"><div class="small text-muted">Leads</div><strong>{{ metric_summary.total_leads }}</strong></div></div>
+          <div class="col-4 col-md-2"><div class="border rounded p-2"><div class="small text-muted">Conv.</div><strong>{{ metric_summary.total_conversions }}</strong></div></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <caption class="visually-hidden">Recorded metrics for {{ campaign.name }}</caption>
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Source</th>
+                <th scope="col">Spend</th>
+                <th scope="col">Clicks</th>
+                <th scope="col">Visits</th>
+                <th scope="col">Leads</th>
+                <th scope="col">Conv.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in recent_metrics %}
+                <tr>
+                  <td>{{ m.date }}</td>
+                  <td><span class="status-badge status-{{ m.source_type }}">{{ m.get_source_type_display }}</span></td>
+                  <td>{{ m.spend }}</td>
+                  <td>{{ m.clicks }}</td>
+                  <td>{{ m.visits }}</td>
+                  <td>{{ m.leads }}</td>
+                  <td>{{ m.conversions }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state py-4">
+          <p class="fw-semibold mb-1">No data yet</p>
+          <p class="small text-muted mb-3">
+            Record manual metrics or import a CSV report to measure real results for this campaign.
+          </p>
+          {% if not campaign.is_demo %}
+            <a href="{% url 'analytics:metric_create' %}?campaign={{ campaign.pk }}" class="btn btn-sm btn-primary">Record First Metric</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

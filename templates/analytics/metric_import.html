@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Import Metrics CSV{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h2 fw-bold mb-0">Import Campaign Metrics (CSV)</h1>
+      <a href="{% url 'analytics:report' %}" class="btn btn-outline-secondary btn-sm">Back to Analytics</a>
+    </div>
+
+    <div class="card p-4 mb-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Import Metrics</button>
+      </form>
+    </div>
+
+    <div class="card p-4">
+      <h2 class="h6 fw-bold mb-2">Expected CSV Format</h2>
+      <p class="small text-muted mb-2">
+        Rows must match an existing real campaign name in your workspace. Allowed channels:
+        <code>social_media</code>, <code>email</code>, <code>website</code>, <code>search</code>, <code>offline</code>.
+      </p>
+      <pre class="bg-light border rounded p-3 small mb-0">campaign_name,date,channel,spend,impressions,clicks,visits,leads,conversions
+Spring Launch,2026-04-01,social_media,25.00,450,32,26,4,1</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

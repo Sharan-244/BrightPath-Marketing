@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Contacts{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Contacts &amp; Consent</h1>
+    <p class="text-muted mb-0">Store only authorized customer contact details and track explicit opt-in or suppression status.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'customers:segment_list' %}" class="btn btn-outline-secondary">Audience Segments</a>
+    <a href="{% url 'customers:contact_export' %}?q={{ q|urlencode }}&amp;source={{ source|urlencode }}&amp;tag={{ tag|urlencode }}" class="btn btn-outline-primary">
+      Export Permitted CSV ({{ summary_counts.exportable_real }})
+    </a>
+    <a href="{% url 'customers:contact_create' %}" class="btn btn-primary">+ Add Contact</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3"><div class="metric-label">Total Contacts</div><div class="metric-value">{{ summary_counts.total }}</div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3"><div class="metric-label">Subscribed</div><div class="metric-value">{{ summary_counts.subscribed }}</div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3"><div class="metric-label">Pending Confirmation</div><div class="metric-value">{{ summary_counts.pending }}</div></div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3"><div class="metric-label">Unsubscribed / Suppressed</div><div class="metric-value">{{ summary_counts.suppressed_or_unsubscribed }}</div></div>
+  </div>
+</div>
+
+<div class="alert alert-info small mb-4" role="note">
+  <strong>Consent &amp; Export Safety:</strong> BrightPath does not send marketing messages from this platform.
+  Marketing CSV exports include <strong>Subscribed real contacts only</strong> — unsubscribed, suppressed, pending, and sample demo records are automatically excluded.
+</div>
+
+<form method="get" class="card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="id_q" class="form-label small mb-1">Search contacts</label>
+      <input type="search" id="id_q" name="q" value="{{ q }}" class="form-control" placeholder="Name, email, phone, or tag">
+    </div>
+    <div class="col-md-3">
+      <label for="id_consent" class="form-label small mb-1">Consent status</label>
+      <select id="id_consent" name="consent" class="form-select">
+        <option value="">All consent statuses</option>
+        {% for key, label in consent_choices %}
+          <option value="{{ key }}" {% if consent == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="id_source" class="form-label small mb-1">Collection source</label>
+      <select id="id_source" name="source" class="form-select">
+        <option value="">All sources</option>
+        {% for key, label in source_choices %}
+          <option value="{{ key }}" {% if source == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+      <a href="{% url 'customers:contact_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if contacts %}
+  <div class="card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">Workspace customer contacts</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Contact</th>
+            <th scope="col">Email / Phone</th>
+            <th scope="col">Source</th>
+            <th scope="col">Consent Status</th>
+            <th scope="col">Tags</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for contact in contacts %}
+            <tr>
+              <td>
+                <a href="{% url 'customers:contact_detail' contact.pk %}" class="fw-semibold text-decoration-none">
+                  {{ contact.display_label }}
+                </a>
+                {% if contact.is_demo %}
+                  <span class="status-badge status-demo ms-1">Sample / Demo</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                {% if contact.email %}<div>{{ contact.email }}</div>{% endif %}
+                {% if contact.phone %}<div class="text-muted">{{ contact.phone }}</div>{% endif %}
+              </td>
+              <td class="small">{{ contact.get_source_display }}</td>
+              <td>
+                <span class="status-badge status-{{ contact.consent_status }}">
+                  {{ contact.get_consent_status_display }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ contact.tags|default:"—" }}</td>
+              <td class="text-end">
+                <a href="{% url 'customers:contact_detail' contact.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                <a href="{% url 'customers:contact_edit' contact.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+  <div class="empty-state">
+    <h2 class="h5 fw-bold mb-2">No contacts yet</h2>
+    <p class="text-muted mb-3">Record customers who have inquired or opted in to hear from your business.</p>
+    <a href="{% url 'customers:contact_create' %}" class="btn btn-primary">Add First Contact</a>
+  </div>
+{% endif %}
+{% endblock %}

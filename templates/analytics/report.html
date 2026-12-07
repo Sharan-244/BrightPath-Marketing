@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Analytics &amp; Suggestions{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Analytics &amp; Performance Suggestions</h1>
+    <p class="text-muted mb-0">
+      Scope:
+      {% if is_demo_view %}
+        <span class="status-badge status-demo">Sample / Demo Data Only</span>
+      {% else %}
+        <span class="status-badge status-real">Real Workspace Data (Manual &amp; Imported)</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if has_demo_records %}
+      {% if is_demo_view %}
+        <a href="{% url 'analytics:report' %}" class="btn btn-outline-primary">View Real Data</a>
+      {% else %}
+        <a href="{% url 'analytics:report' %}?mode=demo" class="btn btn-outline-secondary">Preview Demo Data</a>
+      {% endif %}
+    {% endif %}
+    <a href="{% url 'analytics:metric_import' %}" class="btn btn-outline-secondary">Import CSV</a>
+    <a href="{% url 'analytics:metric_create' %}" class="btn btn-primary">+ Record Metrics</a>
+    <a href="{% url 'analytics:export_csv' %}?start_date={{ start_date|urlencode }}&amp;end_date={{ end_date|urlencode }}&amp;campaign={{ selected_campaign|default:'' }}&amp;channel={{ selected_channel|urlencode }}{% if is_demo_view %}&amp;mode=demo{% endif %}" class="btn btn-outline-primary">
+      Export Report CSV
+    </a>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="get" class="card p-3 mb-4">
+  {% if is_demo_view %}<input type="hidden" name="mode" value="demo">{% endif %}
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label for="id_start_date" class="form-label small mb-1">Start date</label>
+      <input type="date" id="id_start_date" name="start_date" value="{{ start_date }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label for="id_end_date" class="form-label small mb-1">End date</label>
+      <input type="date" id="id_end_date" name="end_date" value="{{ end_date }}" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label for="id_campaign" class="form-label small mb-1">Campaign</label>
+      <select id="id_campaign" name="campaign" class="form-select">
+        <option value="">All campaigns</option>
+        {% for c in filter_campaigns %}
+          <option value="{{ c.pk }}" {% if selected_campaign == c.pk %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="id_channel" class="form-label small mb-1">Channel</label>
+      <select id="id_channel" name="channel" class="form-select">
+        <option value="">All channels</option>
+        {% for key, label in channel_choices %}
+          <option value="{{ key }}" {% if selected_channel == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Apply</button>
+      <a href="{% url 'analytics:report' %}{% if is_demo_view %}?mode=demo{% endif %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+<!-- Metric Summary Cards with Help Definitions -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Campaigns ({{ report.active_campaigns }} active)</span>
+        <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" data-bs-toggle="popover" data-bs-title="Campaign Count" data-bs-content="{{ report.definitions.campaigns }}" aria-label="Explain campaign count metric">?</button>
+      </div>
+      <div class="metric-value mt-1">{{ report.campaign_count }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Recorded Spend</span>
+        <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" data-bs-toggle="popover" data-bs-title="Recorded Spend" data-bs-content="{{ report.definitions.spend }}" aria-label="Explain recorded spend metric">?</button>
+      </div>
+      <div class="metric-value mt-1">{{ report.formatted_spend }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Clicks / Visits</span>
+        <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" data-bs-toggle="popover" data-bs-title="Clicks and Visits" data-bs-content="{{ report.definitions.clicks }} {{ report.definitions.visits }}" aria-label="Explain clicks and visits metrics">?</button>
+      </div>
+      <div class="metric-value mt-1">
+        {% if report.has_metric_rows %}{{ report.total_clicks }} / {{ report.total_visits }}{% else %}No data yet{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="metric-label">Leads / Conversion Rate</span>
+        <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none" data-bs-toggle="popover" data-bs-title="Conversion Rate" data-bs-content="{{ report.definitions.conversion_rate }}" aria-label="Explain conversion rate calculation">?</button>
+      </div>
+      <div class="metric-value mt-1">
+        {% if report.has_metric_rows %}
+          {{ report.total_leads }}
+          <span class="fs-6 fw-normal text-muted">
+            ({% if report.conversion_rate is not None %}{{ report.conversion_rate }}%{% else %}No data yet{% endif %})
+          </span>
+        {% else %}
+          No data yet
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if report.has_metric_rows %}
+  {{ report.chart_payload|json_script:"analytics-chart-data" }}
+
+  <!-- Charts + Accessible Text Summaries -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <h2 class="h5 fw-bold mb-2">Activity Over Time</h2>
+        <p class="small text-muted mb-3">Recorded clicks, visits, and leads by date ({{ report.data_origin_label }}).</p>
+        <div class="chart-container mb-3">
+          <canvas id="performanceTrendChart" role="img" aria-label="Line chart of recorded clicks, visits, and leads over time"></canvas>
+        </div>
+        <details class="small">
+          <summary class="fw-semibold">View accessible daily data table</summary>
+          <div class="table-responsive mt-2">
+            <table class="table table-sm mb-0">
+              <caption class="visually-hidden">Daily performance metrics</caption>
+              <thead><tr><th scope="col">Date</th><th scope="col">Clicks</th><th scope="col">Visits</th><th scope="col">Leads</th><th scope="col">Conversions</th></tr></thead>
+              <tbody>
+                {% for row in report.timeline %}
+                  <tr><td>{{ row.date }}</td><td>{{ row.clicks }}</td><td>{{ row.visits }}</td><td>{{ row.leads }}</td><td>{{ row.conversions }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card p-4 h-100">
+        <h2 class="h5 fw-bold mb-2">Channel Breakdown</h2>
+        <p class="small text-muted mb-3">Recorded clicks and leads grouped by channel. Does not assume cross-channel attribution.</p>
+        <div class="chart-container mb-3">
+          <canvas id="channelBreakdownChart" role="img" aria-label="Bar chart comparing recorded clicks and leads by marketing channel"></canvas>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <caption class="visually-hidden">Channel performance summary</caption>
+            <thead class="table-light">
+              <tr><th scope="col">Channel</th><th scope="col">Spend</th><th scope="col">Clicks</th><th scope="col">Visits</th><th scope="col">Leads</th><th scope="col">Conv. Rate</th></tr>
+            </thead>
+            <tbody>
+              {% for ch in report.channel_breakdown %}
+                <tr>
+                  <td>{{ ch.channel_label }}</td>
+                  <td>{{ ch.formatted_spend }}</td>
+                  <td>{{ ch.clicks }}</td>
+                  <td>{{ ch.visits }}</td>
+                  <td>{{ ch.leads }}</td>
+                  <td>{% if ch.conversion_rate is not None %}{{ ch.conversion_rate }}%{% else %}No data yet{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Source Transparency Table -->
+  <div class="card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-2">Data Origin Breakdown</h2>
+    <p class="small text-muted mb-3">Shows exactly whether recorded figures were manually entered, imported from CSV, or loaded as sample demo data.</p>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <caption class="visually-hidden">Metrics grouped by data origin</caption>
+        <thead class="table-light">
+          <tr><th scope="col">Source</th><th scope="col">Spend</th><th scope="col">Clicks</th><th scope="col">Visits</th><th scope="col">Leads</th><th scope="col">Conversions</th></tr>
+        </thead>
+        <tbody>
+          {% for src in report.source_breakdown %}
+            <tr>
+              <td><span class="status-badge status-{{ src.source_type }}">{{ src.source_label }}</span></td>
+              <td>{{ src.spend }}</td>
+              <td>{{ src.clicks }}</td>
+              <td>{{ src.visits }}</td>
+              <td>{{ src.leads }}</td>
+              <td>{{ src.conversions }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="empty-state mb-4">
+    <h2 class="h5 fw-bold mb-2">No data yet</h2>
+    <p class="text-muted mb-3">
+      BrightPath never fabricates analytics. Record campaign numbers manually or import a CSV export from your ad or website tool to see honest trends here.
+    </p>
+    <div class="d-flex justify-content-center flex-wrap gap-2">
+      <a href="{% url 'analytics:metric_create' %}" class="btn btn-primary">Record Metric Manually</a>
+      <a href="{% url 'analytics:metric_import' %}" class="btn btn-outline-primary">Import Metrics CSV</a>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Performance Suggestions -->
+<div class="card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h5 fw-bold mb-0">Suggestions</h2>
+    <span class="badge text-bg-light border">Rule-Based — Not Guaranteed Outcomes</span>
+  </div>
+  <div class="row g-3 mt-1">
+    {% for tip in suggestions %}
+      <div class="col-md-6">
+        <div class="border rounded p-3 h-100 bg-light">
+          <div class="fw-bold mb-1">{{ tip.title }}</div>
+          <div class="small text-muted mb-2"><em>{{ tip.trigger }}</em></div>
+          <p class="small mb-2">{{ tip.advice }}</p>
+          <a href="{{ tip.action_url }}" class="btn btn-sm btn-outline-primary">{{ tip.action_label }}</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Individual Metric Entries -->
+{% if report.metric_entries %}
+<div class="card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-3">Recent Recorded Entries</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <caption class="visually-hidden">Recorded campaign metric entries</caption>
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Campaign</th>
+          <th scope="col">Channel</th>
+          <th scope="col">Source</th>
+          <th scope="col">Spend</th>
+          <th scope="col">Clicks</th>
+          <th scope="col">Visits</th>
+          <th scope="col">Leads</th>
+          <th scope="col">Conv.</th>
+          <th scope="col" class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in report.metric_entries %}
+          <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.campaign.name }}</td>
+            <td>{{ entry.get_channel_display }}</td>
+            <td><span class="status-badge status-{{ entry.source_type }}">{{ entry.get_source_type_display }}</span></td>
+            <td>{{ entry.spend }}</td>
+            <td>{{ entry.clicks }}</td>
+            <td>{{ entry.visits }}</td>
+            <td>{{ entry.leads }}</td>
+            <td>{{ entry.conversions }}</td>
+            <td class="text-end">
+              <a href="{% url 'analytics:metric_delete' entry.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Plain-Language Metric Glossary -->
+<div class="card p-4">
+  <h2 class="h5 fw-bold mb-3">Metric Definitions</h2>
+  <dl class="row small mb-0">
+    <dt class="col-sm-3">Recorded Spend</dt>
+    <dd class="col-sm-9">{{ report.definitions.spend }}</dd>
+    <dt class="col-sm-3">CTR (Click-Through Rate)</dt>
+    <dd class="col-sm-9">{{ report.definitions.ctr }}</dd>
+    <dt class="col-sm-3">Conversion Rate</dt>
+    <dd class="col-sm-9">{{ report.definitions.conversion_rate }}</dd>
+    <dt class="col-sm-3">Cost per Lead</dt>
+    <dd class="col-sm-9">{{ report.definitions.cost_per_lead }}</dd>
+  </dl>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+{% endblock %}

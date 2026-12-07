@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Campaigns{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Marketing Campaigns</h1>
+    <p class="text-muted mb-0">Plan goals, channels, dates, and budgets in one calm workspace.</p>
+  </div>
+  <a href="{% url 'campaigns:create' %}" class="btn btn-primary">+ Create Campaign</a>
+</div>
+
+<form method="get" class="card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="id_q" class="form-label small mb-1">Search campaigns</label>
+      <input type="search" id="id_q" name="q" value="{{ q }}" class="form-control" placeholder="Name, target audience, or notes">
+    </div>
+    <div class="col-md-2">
+      <label for="id_channel" class="form-label small mb-1">Channel</label>
+      <select id="id_channel" name="channel" class="form-select">
+        <option value="">All channels</option>
+        {% for key, label in channel_choices %}
+          <option value="{{ key }}" {% if channel == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="id_status" class="form-label small mb-1">Status</label>
+      <select id="id_status" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for key, label in status_choices %}
+          <option value="{{ key }}" {% if status == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="id_sort" class="form-label small mb-1">Sort by</label>
+      <select id="id_sort" name="sort" class="form-select">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest created</option>
+        <option value="start_desc" {% if sort == 'start_desc' %}selected{% endif %}>Start date (latest)</option>
+        <option value="start_asc" {% if sort == 'start_asc' %}selected{% endif %}>Start date (earliest)</option>
+        <option value="budget_desc" {% if sort == 'budget_desc' %}selected{% endif %}>Budget (highest)</option>
+        <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Name (A–Z)</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Apply</button>
+      <a href="{% url 'campaigns:list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if campaigns %}
+  <div class="card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">List of marketing campaigns</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Campaign</th>
+            <th scope="col">Channel</th>
+            <th scope="col">Dates</th>
+            <th scope="col">Budget</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for campaign in campaigns %}
+            <tr>
+              <td>
+                <a href="{% url 'campaigns:detail' campaign.pk %}" class="fw-semibold text-decoration-none">
+                  {{ campaign.name }}
+                </a>
+                {% if campaign.is_demo %}
+                  <span class="status-badge status-demo ms-1">Sample / Demo</span>
+                {% endif %}
+                <div class="small text-muted">{{ campaign.get_objective_display }}</div>
+              </td>
+              <td>{{ campaign.get_channel_display }}</td>
+              <td class="small">
+                {{ campaign.start_date }}{% if campaign.end_date %} to {{ campaign.end_date }}{% endif %}
+              </td>
+              <td>{{ campaign.formatted_budget }}</td>
+              <td><span class="status-badge status-{{ campaign.status }}">{{ campaign.get_status_display }}</span></td>
+              <td class="text-end">
+                <a href="{% url 'campaigns:detail' campaign.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                <a href="{% url 'campaigns:edit' campaign.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+  <div class="empty-state">
+    <h2 class="h5 fw-bold mb-2">
+      {% if total_count == 0 %}No campaigns yet{% else %}No campaigns match those filters{% endif %}
+    </h2>
+    <p class="text-muted mb-3">
+      Create a campaign to organize dates, channels, drafts, and performance tracking.
+    </p>
+    <a href="{% url 'campaigns:create' %}" class="btn btn-primary">Create Campaign</a>
+  </div>
+{% endif %}
+{% endblock %}

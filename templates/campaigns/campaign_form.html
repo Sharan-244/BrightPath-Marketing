@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit {{ campaign.name }}{% else %}Create Campaign{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h2 fw-bold mb-0">{% if is_edit %}Edit Campaign{% else %}Create Campaign{% endif %}</h1>
+      <a href="{% url 'campaigns:list' %}" class="btn btn-outline-secondary btn-sm">Back to Campaigns</a>
+    </div>
+
+    <div class="card p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary">
+            {% if is_edit %}Save campaign{% else %}Create campaign{% endif %}
+          </button>
+          <a href="{% if is_edit %}{% url 'campaigns:detail' campaign.pk %}{% else %}{% url 'campaigns:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

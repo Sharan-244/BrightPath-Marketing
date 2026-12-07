@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Dashboard</h1>
+    <p class="text-muted mb-0">
+      Overview for <strong>{{ workspace.name }}</strong>
+      {% if is_demo_view %}
+        · <span class="status-badge status-demo">Viewing Sample / Demo Data Only</span>
+      {% else %}
+        · <span class="status-badge status-real">Real Workspace Data</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% if has_demo_records %}
+      {% if is_demo_view %}
+        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-primary">Switch to Real Data</a>
+      {% else %}
+        <a href="{% url 'core:dashboard' %}?mode=demo" class="btn btn-outline-secondary">Preview Sample Demo Data</a>
+      {% endif %}
+    {% else %}
+      <form method="post" action="{% url 'workspace:demo_load' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'core:dashboard' %}?mode=demo">
+        <button type="submit" class="btn btn-outline-secondary">Explore with Sample Demo Data</button>
+      </form>
+    {% endif %}
+    <a href="{% url 'campaigns:create' %}" class="btn btn-primary">+ New Campaign</a>
+  </div>
+</div>
+
+{% if is_demo_view %}
+  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
+    <div>
+      <strong>Sample Demo Preview:</strong> The numbers below come from sample records so you can explore the interface. They are never mixed with your real business metrics.
+    </div>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-sm btn-outline-dark">Back to Real Metrics</a>
+  </div>
+{% endif %}
+
+<!-- Summary KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="metric-label">Campaigns ({{ counts.active_campaigns }} active)</div>
+      <div class="metric-value mt-1">{{ counts.campaigns }}</div>
+      <div class="small text-muted mt-1">{{ counts.products }} active catalog item(s)</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="metric-label">Recorded Spend</div>
+      <div class="metric-value mt-1">{{ report.formatted_spend }}</div>
+      <div class="small text-muted mt-1">{{ report.data_origin_label }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="metric-label">Recorded Clicks &amp; Visits</div>
+      <div class="metric-value mt-1">
+        {% if report.has_metric_rows %}
+          {{ report.total_clicks }} / {{ report.total_visits }}
+        {% else %}
+          No data yet
+        {% endif %}
+      </div>
+      <div class="small text-muted mt-1">Clicks / Website or landing visits</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="card metric-card p-3 h-100">
+      <div class="metric-label">Recorded Leads &amp; Contacts</div>
+      <div class="metric-value mt-1">
+        {% if report.has_metric_rows %}
+          {{ report.total_leads }}
+        {% else %}
+          No data yet
+        {% endif %}
+      </div>
+      <div class="small text-muted mt-1">{{ counts.subscribed_contacts }} subscribed of {{ counts.contacts }} contact(s)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card p-3 mb-4">
+  <h2 class="h6 fw-bold text-uppercase text-muted mb-2">Quick Actions</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'catalog:create' %}" class="btn btn-sm btn-outline-primary">Add Product / Service</a>
+    <a href="{% url 'campaigns:create' %}" class="btn btn-sm btn-outline-primary">Create Campaign</a>
+    <a href="{% url 'content_studio:studio' %}" class="btn btn-sm btn-outline-primary">Draft Promotional Copy</a>
+    <a href="{% url 'customers:contact_create' %}" class="btn btn-sm btn-outline-primary">Add Authorized Contact</a>
+    <a href="{% url 'analytics:metric_create' %}" class="btn btn-sm btn-outline-primary">Record Metrics</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Performance Improvement Suggestions -->
+  <div class="col-lg-6">
+    <div class="card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 fw-bold mb-0">Suggestions</h2>
+        <span class="badge text-bg-light border">Rule-Based Guidance</span>
+      </div>
+      <p class="small text-muted mb-3">
+        Generated solely from recorded metrics or missing setup steps — never guaranteed outcomes.
+      </p>
+      <div class="d-flex flex-column gap-3">
+        {% for tip in suggestions %}
+          <div class="border rounded p-3 bg-light">
+            <div class="fw-bold mb-1">{{ tip.title }}</div>
+            <div class="small text-muted mb-2"><em>{{ tip.trigger }}</em></div>
+            <p class="small mb-2">{{ tip.advice }}</p>
+            <a href="{{ tip.action_url }}" class="btn btn-sm btn-outline-primary">{{ tip.action_label }}</a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Campaigns & Drafts -->
+  <div class="col-lg-6">
+    <div class="card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Campaigns</h2>
+        <a href="{% url 'campaigns:list' %}" class="small text-decoration-none">View all</a>
+      </div>
+      {% if recent_campaigns %}
+        <div class="list-group list-group-flush">
+          {% for campaign in recent_campaigns %}
+            <a href="{% url 'campaigns:detail' campaign.pk %}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold">{{ campaign.name }}</div>
+                <div class="small text-muted">{{ campaign.get_channel_display }} · Starts {{ campaign.start_date }}</div>
+              </div>
+              <span class="status-badge status-{{ campaign.status }}">{{ campaign.get_status_display }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state py-4">
+          <p class="mb-2 fw-semibold">No real campaigns yet</p>
+          <p class="small text-muted mb-3">Plan your first campaign or preview Sample Demo Mode to see how campaigns are structured.</p>
+          <a href="{% url 'campaigns:create' %}" class="btn btn-sm btn-primary">Create First Campaign</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent Content Drafts</h2>
+        <a href="{% url 'content_studio:draft_list' %}" class="small text-decoration-none">View all</a>
+      </div>
+      {% if recent_drafts %}
+        <div class="list-group list-group-flush">
+          {% for draft in recent_drafts %}
+            <a href="{% url 'content_studio:draft_edit' draft.pk %}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold">{{ draft.title }}</div>
+                <div class="small text-muted">{{ draft.get_content_type_display }} · {{ draft.get_generation_source_display }}</div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-3">No saved drafts yet. Start from built-in writing templates in Content Studio.</p>
+        <a href="{% url 'content_studio:studio' %}" class="btn btn-sm btn-outline-primary">Open Content Studio</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

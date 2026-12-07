@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ contact.display_label }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="h2 fw-bold mb-0">{{ contact.display_label }}</h1>
+      <span class="status-badge status-{{ contact.consent_status }}">{{ contact.get_consent_status_display }}</span>
+      {% if contact.is_demo %}<span class="status-badge status-demo">Sample / Demo</span>{% endif %}
+    </div>
+    <p class="text-muted mb-0">Added {{ contact.created_at|date:"M j, Y" }} via {{ contact.get_source_display }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'customers:contact_edit' contact.pk %}" class="btn btn-outline-primary">Edit</a>
+    <a href="{% url 'customers:contact_delete' contact.pk %}" class="btn btn-outline-danger">Delete</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-3">Contact Details</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-4">Name</dt>
+        <dd class="col-sm-8">{{ contact.name|default:"—" }}</dd>
+        <dt class="col-sm-4">Email</dt>
+        <dd class="col-sm-8">{{ contact.email|default:"—" }}</dd>
+        <dt class="col-sm-4">Phone</dt>
+        <dd class="col-sm-8">{{ contact.phone|default:"—" }}</dd>
+        <dt class="col-sm-4">Tags</dt>
+        <dd class="col-sm-8">{{ contact.tags|default:"—" }}</dd>
+        <dt class="col-sm-4">Last activity</dt>
+        <dd class="col-sm-8">{{ contact.last_activity_date|default:"—" }}</dd>
+        <dt class="col-sm-4">Consent updated</dt>
+        <dd class="col-sm-8">{{ contact.consent_updated_at|date:"M j, Y H:i"|default:"—" }}</dd>
+        <dt class="col-sm-4">Notes</dt>
+        <dd class="col-sm-8">{{ contact.notes|default:"—"|linebreaksbr }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h2 class="h5 fw-bold mb-2">Consent &amp; Suppression Controls</h2>
+      <p class="small text-muted mb-3">
+        Suppressed and unsubscribed contacts are automatically excluded from marketing CSV exports.
+      </p>
+      <div class="d-flex flex-column gap-2">
+        <form method="post" action="{% url 'customers:contact_consent' contact.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="consent_status" value="subscribed">
+          <button type="submit" class="btn btn-outline-success w-100" {% if contact.consent_status == 'subscribed' %}disabled{% endif %}>
+            Mark as Subscribed (Opted In)
+          </button>
+        </form>
+        <form method="post" action="{% url 'customers:contact_consent' contact.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="consent_status" value="unsubscribed">
+          <button type="submit" class="btn btn-outline-warning w-100" {% if contact.consent_status == 'unsubscribed' %}disabled{% endif %}>
+            Mark as Unsubscribed (Opted Out)
+          </button>
+        </form>
+        <form method="post" action="{% url 'customers:contact_consent' contact.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="consent_status" value="suppressed">
+          <button type="submit" class="btn btn-outline-danger w-100" {% if contact.consent_status == 'suppressed' %}disabled{% endif %}>
+            Add to Suppression List (Do Not Contact)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

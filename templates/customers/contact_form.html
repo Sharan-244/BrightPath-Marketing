@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Contact{% else %}Add Contact{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="h2 fw-bold mb-0">{% if is_edit %}Edit Contact{% else %}Add Authorized Contact{% endif %}</h1>
+      <a href="{% url 'customers:contact_list' %}" class="btn btn-outline-secondary btn-sm">Back to Contacts</a>
+    </div>
+    <div class="card p-4">
+      {% include "partials/_form_errors.html" %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">{% if is_edit %}Save contact{% else %}Add contact{% endif %}</button>
+          <a href="{% if is_edit %}{% url 'customers:contact_detail' contact.pk %}{% else %}{% url 'customers:contact_list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

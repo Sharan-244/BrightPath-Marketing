@@ -1,0 +1,104 @@
+<div class="d-flex align-items-center gap-2 mb-3 pb-3 border-bottom">
+  {% if current_workspace.logo %}
+    <img src="{{ current_workspace.logo.url }}" alt="{{ current_workspace.name }} logo" class="brand-logo">
+  {% endif %}
+  <div class="min-w-0">
+    <div class="fw-bold text-dark text-truncate">BrightPath</div>
+    <div class="small text-muted text-truncate">{{ current_workspace.name }}</div>
+  </div>
+</div>
+
+<nav class="sidebar-nav flex-grow-1" aria-label="Primary navigation">
+  <ul class="nav flex-column gap-1">
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'core' and active_url_name == 'dashboard' %}active{% endif %}"
+         href="{% url 'core:dashboard' %}"
+         {% if active_namespace == 'core' and active_url_name == 'dashboard' %}aria-current="page"{% endif %}>
+        Dashboard
+      </a>
+    </li>
+    <li class="nav-section-label">Promote</li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'catalog' %}active{% endif %}"
+         href="{% url 'catalog:list' %}"
+         {% if active_namespace == 'catalog' %}aria-current="page"{% endif %}>
+        Products &amp; Services
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'campaigns' %}active{% endif %}"
+         href="{% url 'campaigns:list' %}"
+         {% if active_namespace == 'campaigns' %}aria-current="page"{% endif %}>
+        Campaigns
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'content_studio' and active_url_name == 'studio' %}active{% endif %}"
+         href="{% url 'content_studio:studio' %}"
+         {% if active_namespace == 'content_studio' and active_url_name == 'studio' %}aria-current="page"{% endif %}>
+        Content Studio
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'content_studio' and active_url_name != 'studio' %}active{% endif %}"
+         href="{% url 'content_studio:draft_list' %}"
+         {% if active_namespace == 'content_studio' and active_url_name != 'studio' %}aria-current="page"{% endif %}>
+        Saved Drafts
+      </a>
+    </li>
+
+    <li class="nav-section-label">Audience &amp; Insights</li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'customers' and 'segment' not in active_url_name %}active{% endif %}"
+         href="{% url 'customers:contact_list' %}"
+         {% if active_namespace == 'customers' and 'segment' not in active_url_name %}aria-current="page"{% endif %}>
+        Contacts
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'customers' and 'segment' in active_url_name %}active{% endif %}"
+         href="{% url 'customers:segment_list' %}"
+         {% if active_namespace == 'customers' and 'segment' in active_url_name %}aria-current="page"{% endif %}>
+        Audience Segments
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'analytics' %}active{% endif %}"
+         href="{% url 'analytics:report' %}"
+         {% if active_namespace == 'analytics' %}aria-current="page"{% endif %}>
+        Analytics &amp; Tips
+      </a>
+    </li>
+
+    <li class="nav-section-label">Workspace</li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'workspace' %}active{% endif %}"
+         href="{% url 'workspace:settings' %}"
+         {% if active_namespace == 'workspace' %}aria-current="page"{% endif %}>
+        Business Settings
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'accounts' %}active{% endif %}"
+         href="{% url 'accounts:settings' %}"
+         {% if active_namespace == 'accounts' %}aria-current="page"{% endif %}>
+        Account Security
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_namespace == 'core' and active_url_name == 'help' %}active{% endif %}"
+         href="{% url 'core:help' %}"
+         {% if active_namespace == 'core' and active_url_name == 'help' %}aria-current="page"{% endif %}>
+        Help &amp; Privacy
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<div class="pt-3 mt-3 border-top">
+  <div class="small text-muted mb-2 text-truncate">Signed in as <strong>{{ user.username }}</strong></div>
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Sign out</button>
+  </form>
+</div>

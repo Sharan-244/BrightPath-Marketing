@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Business Setup{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h1 class="h3 fw-bold mb-1">Tell us about your business</h1>
+      <p class="text-muted small mb-4">
+        These quick answers personalize your currency, templates, and dashboard. You can edit everything later in Settings.
+      </p>
+
+      {% include "partials/_form_errors.html" %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-lg w-100">Finish setup &amp; go to dashboard</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

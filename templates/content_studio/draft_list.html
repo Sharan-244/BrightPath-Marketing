@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Saved Content Drafts{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h2 fw-bold mb-1">Saved Content Drafts</h1>
+    <p class="text-muted mb-0">Edit, copy, or export your promotional copy as plain text.</p>
+  </div>
+  <a href="{% url 'content_studio:studio' %}" class="btn btn-primary">+ New Content Draft</a>
+</div>
+
+<form method="get" class="card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6">
+      <label for="id_q" class="form-label small mb-1">Search drafts</label>
+      <input type="search" id="id_q" name="q" value="{{ q }}" class="form-control" placeholder="Title, topic, or body text">
+    </div>
+    <div class="col-md-3">
+      <label for="id_type" class="form-label small mb-1">Format</label>
+      <select id="id_type" name="type" class="form-select">
+        <option value="">All formats</option>
+        {% for key, label in content_type_choices %}
+          <option value="{{ key }}" {% if content_type == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+      <a href="{% url 'content_studio:draft_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if drafts %}
+  <div class="card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">Saved marketing content drafts</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Format</th>
+            <th scope="col">Source</th>
+            <th scope="col">Linked To</th>
+            <th scope="col">Updated</th>
+            <th scope="col" class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for draft in drafts %}
+            <tr>
+              <td>
+                <a href="{% url 'content_studio:draft_edit' draft.pk %}" class="fw-semibold text-decoration-none">
+                  {{ draft.title }}
+                </a>
+                {% if draft.is_demo %}
+                  <span class="status-badge status-demo ms-1">Sample / Demo</span>
+                {% endif %}
+              </td>
+              <td>{{ draft.get_content_type_display }}</td>
+              <td><span class="status-badge status-manual">{{ draft.get_generation_source_display }}</span></td>
+              <td class="small text-muted">
+                {% if draft.campaign %}{{ draft.campaign.name }}{% endif %}
+                {% if draft.product %}{% if draft.campaign %} · {% endif %}{{ draft.product.name }}{% endif %}
+                {% if not draft.campaign and not draft.product %}—{% endif %}
+              </td>
+              <td class="small text-muted">{{ draft.updated_at|date:"M j, Y" }}</td>
+              <td class="text-end">
+                <a href="{% url 'content_studio:draft_edit' draft.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <a href="{% url 'content_studio:draft_export' draft.pk %}" class="btn btn-sm btn-outline-secondary">Export .txt</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/_pagination.html" with page_obj=page_obj %}
+{% else %}
+  <div class="empty-state">
+    <h2 class="h5 fw-bold mb-2">No saved drafts yet</h2>
+    <p class="text-muted mb-3">Open Content Studio to draft your first promotional post, email, or announcement.</p>
+    <a href="{% url 'content_studio:studio' %}" class="btn btn-primary">Open Content Studio</a>
+  </div>
+{% endif %}
+{% endblock %}
